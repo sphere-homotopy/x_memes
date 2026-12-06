@@ -75,3 +75,24 @@ test('X intent is concise and never contains the serialized ranking',()=>{
     if(ranked.length)assert.match(text,/S tier:/);
   }
 });
+
+
+test('Riemann–Lebesgue lesson has an actual verified application and a full proof',()=>{
+  const l=THEOREM_LESSONS['riemann-lebesgue'];
+  const p=THEOREM_PROOFS['riemann-lebesgue'];
+  assert.match(l.goal,/\\sqrt\{x\}/);
+  assert.match(l.steps[0][1],/2<\\infty/);
+  assert.match(l.steps[1][1],/Euler/);
+  assert.match(l.steps[2][1],/\\boxed/);
+  assert.equal(p.steps.length,6);
+});
+test('reader has no automatic dismiss or hover replacement',()=>{
+  const code=html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
+  assert.doesNotMatch(code,/hideTimer|setTimeout\(close|backdrop"\)\.onclick\s*=\s*close/);
+  assert.match(code,/if\(!pin&&current&&!refresh\)return/);
+  assert.match(code,/if\(!current&&!dragging&&c\.isConnected/);
+  assert.match(code,/\$\("closeDetail"\)\.onclick=close/);
+});
+test('canonical page and existing public edition stay synchronized',async()=>{
+  assert.equal(await readFile(new URL('edition-5.html',import.meta.url),'utf8'),html);
+});
