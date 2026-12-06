@@ -139,10 +139,10 @@ window.THEOREM_MATH = {
     "By the M-test, $$\\lim_{x\\to0}\\sum_{n=1}^\\infty\\frac{\\sin(nx)}{n^2}$$ $$=\\sum_{n=1}^\\infty\\lim_{x\\to0}\\frac{\\sin(nx)}{n^2}=0.$$"
   ],
   "riemann-lebesgue": [
-    "$\\lim_{|\\xi|\\to\\infty}\\int=0$",
-    "For every $f\\in L^1(\\mathbb R)$, $$\\lim_{|\\xi|\\to\\infty}\\int_{\\mathbb R} f(x)e^{-i\\xi x}\\,dx=0.$$",
-    "Approximate $f$ in $L^1$ by a finite linear combination $s$ of bounded interval indicators. Each such interval has integral $$\\int_a^b e^{-i\\xi x}\\,dx=\\frac{e^{-i\\xi a}-e^{-i\\xi b}}{i\\xi},$$ which tends to zero. The approximation error in the Fourier integral is at most $\\|f-s\\|_1$, uniformly in $\\xi$. Let this error tend to zero.",
-    "For $f=\\mathbf1_{[0,1]}$, $$\\widehat f(\\xi)=\\frac{1-e^{-i\\xi}}{i\\xi},\\quad \\xi\\ne0,$$ which tends to zero at infinity."
+    "$\\widehat f(\\xi)\\to0\\quad (|\\xi|\\to\\infty)$",
+    "Let $f:\\mathbb R\\to\\mathbb C$ be a measurable function with finite absolute integral: $$\\int_{\\mathbb R}|f(x)|\\,dx<\\infty.$$ In other words, $f\\in L^1(\\mathbb R)$. For a real number $\\xi$ (the angular frequency), define the Fourier integral $$\\widehat f(\\xi)=\\int_{\\mathbb R}f(x)e^{-i\\xi x}\\,dx.$$ It exists for every $\\xi$ because $|e^{-i\\xi x}|=1$. The Riemann–Lebesgue lemma asserts that $$\\boxed{\\lim_{|\\xi|\\to\\infty}\\widehat f(\\xi)=0.}$$ More explicitly: for every $\\varepsilon>0$ there is a frequency threshold $R>0$ such that $|\\widehat f(\\xi)|<\\varepsilon$ whenever $|\\xi|>R$. If $f$ is real, taking real and imaginary parts shows that both $\\int f(x)\\cos(\\xi x)\\,dx$ and $\\int f(x)\\sin(\\xi x)\\,dx$ tend to zero. The statement concerns the integrals, not pointwise convergence of their integrands.",
+    "First prove the estimate for a constant function on a bounded interval by integrating the exponential explicitly. Extend by finite linearity to interval step functions. Approximate $f$ by one such function $s$ with $\\|f-s\\|_1<\\varepsilon/2$. The inequality $|\\widehat f(\\xi)-\\widehat s(\\xi)|\\le\\|f-s\\|_1$ holds at every frequency. Since $\\widehat s(\\xi)\\to0$, the triangle inequality then proves the assertion.",
+    "For $f=\\mathbf1_{(0,1)}$ and $\\xi\\ne0$, $$\\widehat f(\\xi)=\\frac{1-e^{-i\\xi}}{i\\xi},$$ so $|\\widehat f(\\xi)|\\le 2/|\\xi|$."
   ],
   "arzela": [
     "$\\text{subsequence}\\Rightarrow\\text{uniform limit}$",
