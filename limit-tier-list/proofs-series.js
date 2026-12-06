@@ -220,34 +220,39 @@ Object.assign(window.THEOREM_PROOFS, {
     "key": "The existence of all termwise limits is not enough. The same tail bound must work arbitrarily close to the boundary, before the limit is taken."
   },
   "riemann-lebesgue": {
-    "idea": "Oscillatory exponentials cancel on every fixed bounded interval. Approximate any integrable function by finitely many such interval indicators, with a frequency-independent error estimate.",
+    "idea": "First calculate the Fourier integral for the simplest possible amplitude: a constant on an interval. Then approximate the actual amplitude by finitely many such pieces. The important estimate is that the approximation error is small for every frequency, not just for one fixed frequency.",
     "uses": [
+      "Elementary integration of the complex exponential",
       "Density of interval step functions in L¹(ℝ)",
-      "Integral triangle inequality"
+      "Triangle inequality for integrals"
     ],
     "steps": [
       [
-        "Prove cancellation for a single interval",
-        "For any finite interval $(a,b)$ and real $\\xi\\ne0$, direct integration gives $$\\int_a^b e^{-i\\xi x}\\,dx=\\frac{e^{-i\\xi a}-e^{-i\\xi b}}{i\\xi}.$$ Because both exponentials have modulus one, $$\\left|\\int_a^b e^{-i\\xi x}\\,dx\\right|\\le\\frac2{|\\xi|}\\to0$$ as $|\\xi|\\to\\infty$. No pointwise convergence of the exponential is needed."
+        "Begin with a single interval",
+        "Let $a<b$ be real numbers and set $s(x)=c\\mathbf1_{(a,b)}(x)$, where $c$ is a constant. The indicator equals one inside the interval and zero outside it. Consequently $$\\widehat s(\\xi)=c\\int_a^b e^{-i\\xi x}\\,dx.$$ For $\\xi\\ne0$, differentiation verifies that $e^{-i\\xi x}/(-i\\xi)$ is an antiderivative. Substituting both endpoints gives $$\\widehat s(\\xi)=c\\frac{e^{-i\\xi a}-e^{-i\\xi b}}{i\\xi}.$$"
       ],
       [
-        "Extend the estimate to step functions",
-        "For $s(x)=\\sum_{j=1}^k c_j\\mathbf1_{(a_j,b_j)}(x)$, finite linearity and Step 1 give $$|\\widehat s(\\xi)|\\le\\frac2{|\\xi|}\\sum_{j=1}^k |c_j|.$$ Hence $\\widehat s(\\xi)\\to0$ for every such step function."
+        "See why a high frequency makes the answer small",
+        "Although the two endpoint exponentials may oscillate indefinitely, each has modulus one. The numerator therefore has modulus at most two, by the triangle inequality. It follows that $$|\\widehat s(\\xi)|\\le\\frac{2|c|}{|\\xi|}.$$ The denominator grows without bound, while the numerator stays bounded. Thus $\\widehat s(\\xi)\\to0$ as $|\\xi|\\to\\infty$. This is the whole cancellation mechanism in the simple case. For instance, for $s=\\mathbf1_{(0,1)}$, the numerator is $1-e^{-i\\xi}$ and vanishes exactly at the nonzero frequencies $2\\pi n$."
       ],
       [
-        "Approximate the given integrable function",
-        "Fix $\\varepsilon>0$. Interval step functions are dense in $L^1(\\mathbb R)$: truncate to a bounded domain and bounded values, approximate by simple functions, then approximate their finite-measure level sets in measure by finite unions of bounded intervals using regularity of Lebesgue measure. Thus choose a step function $s$ with $$\\|f-s\\|_1<\\varepsilon/2.$$ It is important that this approximation is chosen independently of $\\xi$."
+        "Combine finitely many intervals",
+        "Now let $s$ be a finite linear combination of interval indicators: $$s(x)=\\sum_{j=1}^m c_j\\mathbf1_{(a_j,b_j)}(x).$$ This is an interval step function. By linearity of the integral, its Fourier integral is the sum of the $m$ Fourier integrals from Step 1. Applying the previous bound to each one yields $$|\\widehat s(\\xi)|\\le\\frac{2}{|\\xi|}\\sum_{j=1}^m |c_j|.$$ The sum on the right is a fixed finite number. Therefore $\\widehat s(\\xi)\\to0$. Notice that the intervals and coefficients are fixed; they are not chosen afresh as the frequency increases."
       ],
       [
-        "Control the Fourier error uniformly in frequency",
-        "Since $|e^{-i\\xi x}|=1$, $$\\begin{aligned}|\\widehat f(\\xi)-\\widehat s(\\xi)|&=\\left|\\int_{\\mathbb R}(f-s)e^{-i\\xi x}\\,dx\\right|\\\\&\\le\\int_{\\mathbb R}|f-s|\\,dx<\\varepsilon/2.\\end{aligned}$$ This estimate holds at every frequency."
+        "Approximate an arbitrary integrable amplitude",
+        "We now return to $f\\in L^1(\\mathbb R)$, which need not be continuous, bounded or piecewise constant. Fix any $\\varepsilon>0$. We use the standard density theorem: finite linear combinations of bounded interval indicators are dense in $L^1(\\mathbb R)$. In concrete terms this says that we can find one step function $s$ with $$\\|f-s\\|_1=\\int_{\\mathbb R}|f-s|\\,dx<\\frac{\\varepsilon}{2}.$$ Why is this possible? First discard the tails outside a sufficiently large bounded interval and truncate large function values; their $L^1$ errors can be made small by integrability. Next approximate the remaining bounded function by a finite-valued simple function (for complex values, approximate the real and imaginary parts). Finally, by regularity of Lebesgue measure, every bounded measurable level set can be approximated in measure by a finite union of bounded intervals. For an indicator, the $L^1$ error is precisely the measure of the symmetric difference. Combining finitely many such approximations gives the stated density. The crucial point is that $s$ depends on $\\varepsilon$ and $f$, but not on $\\xi$."
       ],
       [
-        "Combine approximation and cancellation",
-        "For the fixed $s$, choose $R_0$ so that $|\\widehat s(\\xi)|<\\varepsilon/2$ whenever $|\\xi|>R_0$. Then $$|\\widehat f(\\xi)|\\le|\\widehat f(\\xi)-\\widehat s(\\xi)|+|\\widehat s(\\xi)|<\\varepsilon.$$ This proves the asserted limit."
+        "Show that approximation survives multiplication by the oscillation",
+        "Subtract the two Fourier integrals using linearity: $$\\widehat f(\\xi)-\\widehat s(\\xi)=\\int_{\\mathbb R}(f-s)e^{-i\\xi x}\\,dx.$$ By the integral triangle inequality and $|e^{-i\\xi x}|=1$, $$\\begin{aligned}|\\widehat f(\\xi)-\\widehat s(\\xi)|&\\le\\int_{\\mathbb R}|f-s|\\,|e^{-i\\xi x}|\\,dx\\\\&=\\int_{\\mathbb R}|f-s|\\,dx\\\\&<\\frac{\\varepsilon}{2}.\\end{aligned}$$ This holds simultaneously for every real $\\xi$. Even an extremely large frequency cannot amplify the $L^1$ error."
+      ],
+      [
+        "Combine the two small quantities",
+        "Keep the step function from Step 4 fixed. By Step 3 there is $R>0$ such that $|\\widehat s(\\xi)|<\\varepsilon/2$ whenever $|\\xi|>R$. For example, one can take $R$ larger than $4\\sum_{j=1}^m|c_j|/\\varepsilon$. For such frequencies, add and subtract $\\widehat s(\\xi)$: $$\\begin{aligned}|\\widehat f(\\xi)|&\\le|\\widehat f(\\xi)-\\widehat s(\\xi)|+|\\widehat s(\\xi)|\\\\&<\\frac{\\varepsilon}{2}+\\frac{\\varepsilon}{2}=\\varepsilon.\\end{aligned}$$ Since $\\varepsilon>0$ was arbitrary, this is exactly the definition of $$\\lim_{|\\xi|\\to\\infty}\\widehat f(\\xi)=0.$$ We never passed a pointwise limit through the integral; in general such a pointwise limit does not exist."
       ]
     ],
-    "key": "The lemma does not interchange a pointwise limit with integration: the oscillatory integrand generally has no pointwise limit. Instead, uniform approximation in the L¹ norm transfers cancellation."
+    "key": "Two different estimates do two different jobs. Explicit integration of a step function produces a bound proportional to 1/|ξ|. The L¹ approximation bound is independent of ξ. Choose the approximation first, then the frequency threshold. This order of choices lets us transfer cancellation from step functions to every integrable amplitude."
   },
   "weak-port": {
     "idea": "Approximate discontinuous set indicators by continuous functions from one side. At sets whose boundary has zero limiting measure, upper and lower bounds meet.",
