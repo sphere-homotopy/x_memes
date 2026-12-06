@@ -120,24 +120,24 @@ Object.assign(window.THEOREM_LESSONS, {
     "intuition": "Split an infinite series into a finite head, which can be passed through a limit without trouble, and a tail. Uniform convergence means the tail is small even as the argument approaches the boundary."
   },
   "riemann-lebesgue": {
-    "title": "Show a rapidly oscillating average vanishes",
-    "goal": "Given $f\\in L^1(0,1)$, show $$\\lim_{n\\to\\infty}\\int_0^1 f(x)\\sin(2\\pi nx)\\,dx=0.$$ Pointwise convergence of the sine factors fails, so dominated convergence is not the explanation.",
+    "title": "What happens when we integrate a faster and faster sine wave?",
+    "goal": "Consider the concrete sequence of numbers $$I_n=\\int_0^1\\frac{\\sin(2\\pi nx)}{\\sqrt{x}}\\,dx.$$ We want to find $\\lim_{n\\to\\infty}I_n$ without computing these integrals individually. The sine makes $n$ complete oscillations on $[0,1]$, but its amplitude is multiplied by $1/\\sqrt{x}$. The positive and negative areas are therefore not exactly equal, and the amplitude even becomes unbounded near zero. Why should the total signed area tend to zero?",
     "steps": [
       [
-        "Rewrite as a Fourier integral",
-        "Extend $f$ by zero off $(0,1)$ to obtain an $L^1(\\mathbb R)$ function $\\tilde f$. If $f$ is real, the integral is the imaginary part of $$\\int_{\\mathbb R}\\tilde f(x)e^{2\\pi i n x}\\,dx.$$ For complex $f$, use the difference of the positive and negative frequency exponential integrals divided by $2i$."
+        "Check the only essential hypothesis: absolute integrability",
+        "Define $f(x)=1/\\sqrt{x}$ for $0<x<1$ and set $f(x)=0$ everywhere else on $\\mathbb R$. Its value at the endpoints is irrelevant to the integral. Although $f$ is unbounded, it is absolutely integrable: $$\\begin{aligned}\\int_{\\mathbb R}|f(x)|\\,dx&=\\int_0^1x^{-1/2}\\,dx\\\\&=\\lim_{a\\downarrow0}[2\\sqrt{x}]_a^1\\\\&=2<\\infty.\\end{aligned}$$ Hence $f\\in L^1(\\mathbb R)$. In particular each $I_n$ exists, since $|f(x)\\sin(2\\pi nx)|\\le |f(x)|$. The lemma does not require boundedness or differentiability of $f$."
       ],
       [
-        "Identify the cancellation estimate",
-        "For a constant times an interval indicator, $$\\left|\\int_a^b e^{2\\pi i n x}\\,dx\\right|\\le\\frac1{\\pi n}.$$ Finite linear combinations therefore have vanishing Fourier integrals. Approximation in $L^1$ controls the error by its norm, uniformly in $n$."
+        "Recognize the integral in the lemma",
+        "The statement of the lemma uses a complex exponential, so we need to relate it to a sine. Euler's identity is $$e^{-i\\theta}=\\cos\\theta-i\\sin\\theta.$$ Put $\\theta=2\\pi nx$. Because $f$ is real-valued, linearity of integration gives $$\\begin{aligned}\\widehat f(2\\pi n)&=\\int_{\\mathbb R}f(x)e^{-2\\pi inx}\\,dx\\\\&=\\int_0^1\\frac{\\cos(2\\pi nx)}{\\sqrt{x}}\\,dx-iI_n.\\end{aligned}$$ Here $\\widehat f(\\xi)$ is just the name for the integral of $f(x)e^{-i\\xi x}$; no prior knowledge of Fourier analysis is needed. Comparing imaginary parts, $$I_n=-\\operatorname{Im}\\widehat f(2\\pi n).$$"
       ],
       [
-        "Invoke the lemma",
-        "Since $|2\\pi n|\\to\\infty$ and $\\tilde f\\in L^1$, Riemann–Lebesgue gives the desired limit zero. For example, if $f(x)=x^{-1/2}$, it is unbounded but integrable ($\\int_0^1 f=2$), and the conclusion still holds."
+        "Apply the lemma at the frequency 2πn",
+        "We have checked $f\\in L^1(\\mathbb R)$, and the frequencies $\\xi_n=2\\pi n$ tend to infinity. The Riemann–Lebesgue lemma therefore gives $$\\widehat f(2\\pi n)\\longrightarrow0.$$ The magnitude of the imaginary part of a complex number is at most its modulus. Thus $$|I_n|=|\\operatorname{Im}\\widehat f(2\\pi n)|$$ $$\\le|\\widehat f(2\\pi n)|\\longrightarrow0.$$ By the squeeze theorem, $$\\boxed{\\lim_{n\\to\\infty}\\int_0^1\\frac{\\sin(2\\pi nx)}{\\sqrt{x}}\\,dx=0.}$$ This is the actual application of the lemma: it evaluates the limit without finding an antiderivative or proving cancellation separately for this particular amplitude. The same argument works for any real $L^1$ amplitude."
       ]
     ],
-    "why": "Absolute integrability is a sufficient condition, not a necessary condition for every oscillatory integral. However, replacing an $L^1$ density by an arbitrary finite measure breaks the statement: for a point mass $\\delta_0$, $\\int e^{-i\\xi x}\\,d\\delta_0(x)=1$ at every frequency.",
-    "intuition": "An oscillating exponential has nearly cancelling positive and negative contributions over each fixed interval. L¹ approximation transfers this cancellation from step functions to rough integrable functions without ever needing a pointwise limit of the oscillations."
+    "intuition": "Start with the simplest amplitude, a constant $f=1$ on an interval $[a,b]$. A sine wave's positive half-period has the same area as its negative half-period, with opposite sign. Every complete period cancels exactly. Only partial periods at the endpoints can contribute. In fact $$\\int_a^b\\sin(\\xi x)\\,dx=\\frac{\\cos(\\xi a)-\\cos(\\xi b)}{\\xi},$$ so the absolute value is at most $2/|\\xi|$. The faster the oscillation, the smaller this remainder. For a function constant on finitely many intervals, apply this argument separately on each interval. For a general integrable function, approximate it by such a step function $s$ so that $\\int |f-s|$ is tiny. Multiplication by a sine or a complex exponential cannot enlarge that integral error, since its modulus is at most one. The proof below makes this reasoning precise. Notice the difference from dominated convergence: the sine factor itself has no limit at most points; it is the signed integral that tends to zero.",
+    "why": "The bound $|f(x)e^{-i\\xi x}|=|f(x)|$ makes the Fourier integral absolutely convergent for every frequency, and it makes approximation errors uniformly small. But this bound alone is not DCT: for $f(x)=1$ on $(0,1)$, $\\sin(2\\pi nx)$ generally does not converge pointwise. A second distinction: the lemma is for integrable densities, not all finite measures. The unit point mass at zero, denoted $\\delta_0$, integrates a test function $h$ to $h(0)$. Therefore $$\\int_{\\mathbb R}e^{-i\\xi x}\\,d\\delta_0(x)=e^0=1$$ for every $\\xi$. There is no cancellation because all mass sits at one point. Absolute integrability is sufficient for the lemma; it is not claimed to be necessary for every conceivable improper oscillatory integral."
   },
   "arzela": {
     "title": "Extract a uniformly convergent subsequence to pass through an integral",
