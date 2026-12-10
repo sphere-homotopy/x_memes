@@ -96,3 +96,18 @@ test('reader has no automatic dismiss or hover replacement',()=>{
 test('canonical page and existing public edition stay synchronized',async()=>{
   assert.equal(await readFile(new URL('edition-5.html',import.meta.url),'utf8'),html);
 });
+
+
+test('explicit reader switching never requires dismissing the previous theorem',()=>{
+  const code=html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
+  assert.match(code,/if\(!pin&&current&&!refresh\)return/);
+  assert.match(code,/show\(id,true,info\)/);
+  assert.match(code,/readerSwitch"\)\.addEventListener\("change"/);
+  assert.match(code,/readerSwitch"\)\.value=id/);
+  assert.match(code,/backdrop"\)\.hidden=true/);
+  assert.match(code,/detail"\)\.removeAttribute\("aria-modal"\)/);
+  assert.match(html,/#backdrop\{display:none!important;pointer-events:none\}/);
+  assert.match(html,/body\.reader-open main\{max-width:1120px;width:calc/);
+  assert.match(html,/@media\(max-width:899px\)/);
+  assert.doesNotMatch(code,/if\(e\.key==="Tab"&&pinned\)/);
+});
