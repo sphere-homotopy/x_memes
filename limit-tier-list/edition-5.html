@@ -112,15 +112,35 @@ body.reader-open{overflow:hidden;overscroll-behavior:none}
 /* The persistent reader never closes from pointer travel or backdrop clicks. */
 #detailOp{overflow:visible;max-width:100%;min-width:0}
 #detail .detail-header .inline-math{white-space:normal;overflow-wrap:normal}
+
+/* Nonmodal reader: the board stays interactive while a theorem is open. */
+body.reader-open{overflow:auto;overscroll-behavior:auto}
+#backdrop{display:none!important;pointer-events:none}
+#detail,#detail.pinned{left:auto!important;right:12px!important;top:12px;bottom:auto;transform:none;width:var(--reader-width);max-height:calc(100dvh - 24px)}
+body{--reader-width:clamp(370px,40vw,660px)}
+body.reader-open main{max-width:1120px;width:calc(100% - var(--reader-width) - 24px);margin-left:0;margin-right:auto}
+.reader-nav{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:9px}
+.reader-switch-label{font-size:11px;color:#bbb;flex-basis:100%;line-height:1.2}
+#readerSwitch{min-width:0;max-width:100%;flex:1 1 190px;background:#303030;color:#eee;border:1px solid #626262;border-radius:5px;padding:6px 8px;font:inherit;font-size:13px}
+.reader-nav .proof-jump{margin:0;white-space:nowrap}
+@media(max-width:899px){
+ #detail,#detail.pinned{inset:auto 0 0!important;width:100%;max-height:68dvh;max-height:68svh;border-radius:15px 15px 0 0;transform:none}
+ body.reader-open main{width:auto;max-width:1120px;margin:auto;padding-bottom:72vh;padding-bottom:72svh}
+ #detail .detail-header{padding:12px 16px 8px}
+ .reader-nav{gap:5px 9px;margin-top:6px}
+ .reader-switch-label{display:none}
+ #readerSwitch{flex:1 1 145px;font-size:13px}
+ #detail .detail-header h2{font-size:20px}
+}
 </style>
 </head>
 <body>
 <main>
-<header><div class="eyebrow">Analysis · Make your own ranking <span class="build-number">· Edition 6.1</span></div><h1>The Ultimate Limit Interchange Tier List</h1><p class="muted">Which theorem deserves S tier? Rank by power, elegance, usefulness, or pure personal bias.</p></header>
+<header><div class="eyebrow">Analysis · Make your own ranking <span class="build-number">· Edition 6.2</span></div><h1>The Ultimate Limit Interchange Tier List</h1><p class="muted">Which theorem deserves S tier? Rank by power, elegance, usefulness, or pure personal bias.</p></header>
 <div class="toolbar"><button class="tool primary" id="share">Copy ranking link</button><button class="tool" id="png">Download PNG</button><button class="tool" id="tweet" title="Download your ranking image and open a short X post">Share on X</button><button class="tool" id="undo" disabled>Undo</button><button class="tool" id="reset">Reset</button></div>
 <div class="status" id="status" role="status" aria-live="polite"></div>
 <div id="board" aria-label="Tier list"></div>
-<p class="instructions">Drag cards into tiers, or select a card and tap a tier. Hover over a theorem to read it; the reader stays open until you close it. Click ⓘ or tap a card for the focused reader. Use × or Escape to close.</p>
+<p class="instructions">Drag cards into tiers, or select a card and tap a tier. Hover to open a theorem. Click any ⓘ (or tap a card on touchscreens) to switch directly. The reader stays open while you browse; use × or Escape to close it.</p>
 <div class="trayhead"><h2>Unranked theorems</h2><span class="muted progress" id="progress"></span></div>
 <div id="tray" class="tray" data-tier="U" aria-label="Unranked theorems"></div>
 <div id="selection" hidden><span id="selectedName"></span><div id="quickMoves" class="moves" style="margin:0"></div><button class="tool" id="cancelSelect">Cancel</button></div>
@@ -128,7 +148,7 @@ body.reader-open{overflow:hidden;overscroll-behavior:none}
 <div class="support-project-wrap"><a class="support-project" href="../go/kofi/limit-tier-list/" target="_blank" rel="noopener noreferrer">Support this project ↗</a></div>
 </main>
 <div id="backdrop" class="backdrop" hidden></div>
-<aside id="detail" hidden aria-labelledby="detailTitle"><header class="detail-header"><button class="close" id="closeDetail" aria-label="Close theorem details">×</button><h2 id="detailTitle"></h2><div id="detailOp" class="mathline"></div><button type="button" id="proofJump" class="proof-jump">Jump to proof ↓</button></header><div id="detailBody"></div><div class="moves" id="detailMoves" aria-label="Rank theorem"></div></aside>
+<aside id="detail" hidden aria-labelledby="detailTitle"><header class="detail-header"><button class="close" id="closeDetail" aria-label="Close theorem details">×</button><h2 id="detailTitle"></h2><div id="detailOp" class="mathline"></div><div class="reader-nav"><label class="reader-switch-label" for="readerSwitch">Read another theorem</label><select id="readerSwitch" aria-label="Read another theorem"></select><button type="button" id="proofJump" class="proof-jump">Jump to proof ↓</button></div></header><div id="detailBody"></div><div class="moves" id="detailMoves" aria-label="Rank theorem"></div></aside>
 <script>
 "use strict";
 const catalogue=JSON.parse(document.getElementById("theorem-catalogue").textContent);
@@ -253,10 +273,13 @@ else if(id==="fatou"||id==="vitali"){[1,2,4].forEach((n,i)=>line([[0,0],[0,n/4],
 else if(id==="uniform-integral"||id==="dini"){[1,2,4].forEach((n,i)=>curve(x=>.6*x+.28*(1-x)/n,["#789bb8","#a7d6f4","#e6f3ff"][i]));curve(x=>.6*x,"#ffbf7f",true);caption="A shrinking uniform error band controls the entire graph and its integral."}
 else if(id==="uniform-derivative"){curve(x=>.05*Math.sin(40*x)+.5,"#92c5e8");curve(x=>.38*Math.cos(40*x)+.5,"#ffbf7f");caption="Small oscillations can have large slopes: uniform convergence of functions alone does not control derivatives. Curves are vertically offset and scaled for illustration."}
 else return null;svg.setAttribute("aria-label",caption);const wrap=el("div","diagram");wrap.append(svg,el("small","",caption));return wrap}
-function show(id,pin,origin,refresh=false){if(!pin&&current&&!refresh)return;clearTimeout(hoverTimer);const keepScroll=current===id&&!$("detail").hidden;const scrollBefore=keepScroll?$("detailBody").scrollTop:0;current=id;pinned=pin;opener=origin;const t=lookup.get(id),math=window.THEOREM_MATH?.[id],lesson=window.THEOREM_LESSONS?.[id];$("detailTitle").textContent=t[1];typeset($("detailOp"),math?.[0],t[2]);const body=$("detailBody");body.replaceChildren();appendSection(body,"Statement",math?.[1],t[3],"statement");appendLesson(body,lesson,t[4]);appendSection(body,"Intuition",lesson?.intuition,t[6]);const diagram=plot(id);if(diagram)body.append(diagram);appendSection(body,"Why the hypotheses matter",lesson?.why,lesson?null:t[7],"lesson-warning");appendProof(body,window.THEOREM_PROOFS?.[id],math?.[2]||t[5]);moveButtons($("detailMoves"),id,()=>close());$("detail").style.left=!pin&&innerWidth>600&&origin.getBoundingClientRect().left>innerWidth/2?"18px":"";$("detail").style.right=!pin&&innerWidth>600&&origin.getBoundingClientRect().left>innerWidth/2?"auto":"";document.body.classList.toggle("reader-open",pin);$("detail").classList.toggle("pinned",pin);$("detail").hidden=false;body.scrollTop=scrollBefore;$("backdrop").hidden=!pin;if(pin){$("detail").setAttribute("role","dialog");$("detail").setAttribute("aria-modal","true");$("closeDetail").focus()}else{$("detail").setAttribute("role","complementary");$("detail").removeAttribute("aria-modal")}}
-function close(){clearTimeout(hoverTimer);hoverResumeAt=performance.now()+500;const was=pinned;document.body.classList.remove("reader-open");pinned=false;current=null;$("detail").hidden=true;$("backdrop").hidden=true;if(was&&opener?.isConnected)opener.focus()}
+function show(id,pin,origin,refresh=false){if(!pin&&current&&!refresh)return;if(!lookup.has(id))return;clearTimeout(hoverTimer);const keepScroll=current===id&&!$("detail").hidden;const scrollBefore=keepScroll?$("detailBody").scrollTop:0;current=id;pinned=pin;opener=origin||opener;$("readerSwitch").value=id;const t=lookup.get(id),math=window.THEOREM_MATH?.[id],lesson=window.THEOREM_LESSONS?.[id];$("detailTitle").textContent=t[1];typeset($("detailOp"),math?.[0],t[2]);const body=$("detailBody");body.replaceChildren();appendSection(body,"Statement",math?.[1],t[3],"statement");appendLesson(body,lesson,t[4]);appendSection(body,"Intuition",lesson?.intuition,t[6]);const diagram=plot(id);if(diagram)body.append(diagram);appendSection(body,"Why the hypotheses matter",lesson?.why,lesson?null:t[7],"lesson-warning");appendProof(body,window.THEOREM_PROOFS?.[id],math?.[2]||t[5]);moveButtons($("detailMoves"),id,()=>close());document.body.classList.add("reader-open");$("detail").classList.remove("pinned");$("detail").hidden=false;body.scrollTop=scrollBefore;$("backdrop").hidden=true;$("detail").setAttribute("role","dialog");$("detail").removeAttribute("aria-modal");}
+function close(){clearTimeout(hoverTimer);hoverResumeAt=performance.now()+500;const was=pinned;document.body.classList.remove("reader-open");pinned=false;current=null;$("detail").hidden=true;$("backdrop").hidden=true;if(was&&opener?.isConnected)opener.focus({preventScroll:true})}
 // A reader stays open: pointer movement, scroll, and backdrop clicks never close it.
-$("closeDetail").onclick=close;document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(current)close();else if(selected){selected=null;render()}}if(e.key==="Tab"&&pinned){const buttons=[...$("detail").querySelectorAll("button")];if(e.shiftKey&&document.activeElement===buttons[0]){e.preventDefault();buttons.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===buttons.at(-1)){e.preventDefault();buttons[0].focus()}}});
+$("closeDetail").onclick=close;
+for(const t of T){const option=el("option","",t[1]);option.value=t[0];$("readerSwitch").append(option)}
+$("readerSwitch").addEventListener("change",()=>{const id=$("readerSwitch").value;if(lookup.has(id))show(id,true,document.querySelector('[data-id="'+id+'"] .info')||opener)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(current)close();else if(selected){selected=null;render()}}});
 $("cancelSelect").onclick=()=>{selected=null;render()};$("undo").onclick=()=>{if(history.length){restore(history.pop());selected=null;persist();render();announce("Move undone.")}};$("reset").onclick=()=>{if(state.U.length===T.length)return;if(!confirm("Return every theorem to the unranked tray?"))return;checkpoint();state=Object.fromEntries(all.map(k=>[k,k==="U"?T.map(t=>t[0]):[]]));selected=null;persist();render();announce("All theorems reset.")};
 $("share").onclick=async()=>{const url=shareUrl();try{await navigator.clipboard.writeText(url);announce("Ranking link copied. Anyone can open and edit a copy.")}catch{window.prompt("Copy this ranking link:",url)}};// Public tweets promote the reusable template, not a serialized private ranking.
 // X's web intent has no parameter for uploading an image.
